@@ -45,8 +45,8 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
         with:
           version: "0.9.26"
-      - run: uv run --directory experiments/maf --frozen pytest -q
       - run: uv run --directory backend --frozen --extra dev pytest -q tests/test_architectures.py tests/test_sports.py
+      - run: uv run --directory experiments/maf --frozen pytest -q
       - run: uv run --no-project --with pyyaml python deploy/test_delivery.py
       - name: Vérifier main
         env:
