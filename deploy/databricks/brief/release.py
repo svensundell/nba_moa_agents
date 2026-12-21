@@ -107,13 +107,23 @@ def test():
     try:
         for key, name in APPS.items():
             print("Déploiement", name, flush=True)
-            cli("bundle", "run", key, timeout=420)
-            app = w.apps.get(name)
-            if (
-                app.app_status.state.value != "RUNNING"
-                or app.active_deployment.source_code_path != source(key)
-            ):
-                raise ValueError("Version de l’App non confirmée")
+            before = w.apps.get(name).active_deployment.deployment_id
+            cli("bundle", "run", key, timeout=360)
+            for _ in range(24):
+                app = w.apps.get(name)
+                active = app.active_deployment
+                if (
+                    active
+                    and active.deployment_id != before
+                    and active.source_code_path == source(key)
+                    and app.app_status
+                    and app.app_status.state.value == "RUNNING"
+                ):
+                    print(name, "· nouvelle version en service", flush=True)
+                    break
+                time.sleep(5)
+            else:
+                raise RuntimeError("Version de l’App non confirmée")
         secret = w.secrets.get_secret("nba-finals", "nba-internal").value
         import base64
 
