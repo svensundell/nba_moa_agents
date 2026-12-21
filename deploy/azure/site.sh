@@ -10,7 +10,7 @@ curl -fsS --retry 8 --retry-all-errors --max-time 40 "$base/api/health" -o /dev/
 curl -fsS "$base/nba-direct.html" -o /dev/null
 for platform in foundry databricks; do
     code=$(curl -sS -o /dev/null -w '%{http_code}' -H "Origin: $base" \
-      --json '{"day":"2025-06-22","team":"OKC"}' "$base/api/architectures/$platform/live")
+      --json '{"mode":"sports","day":"2025-06-22","team":"OKC"}' "$base/api/architectures/$platform/live")
     test "$code" = 403
 done
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/sports/schedule?day=2025-06-22")" = 403

@@ -29,10 +29,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: brief-nba-production
-  cancel-in-progress: false
-
 jobs:
   tests:
     if: github.ref == 'refs/heads/main'
@@ -54,6 +50,9 @@ jobs:
         run: test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
 
   databricks:
+    concurrency:
+      group: brief-nba-databricks
+      cancel-in-progress: false
     needs: tests
     if: github.event_name == 'push' || (inputs.target == 'databricks' && github.run_attempt == 1)
     runs-on: ubuntu-latest
@@ -90,6 +89,9 @@ jobs:
         run: python deploy/databricks/brief/release.py stop
 
   azure:
+    concurrency:
+      group: brief-nba-azure
+      cancel-in-progress: false
     needs: tests
     if: github.event_name == 'push' || (inputs.target != 'databricks' && github.run_attempt == 1)
     runs-on: ubuntu-latest
