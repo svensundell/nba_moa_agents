@@ -1,0 +1,28 @@
+bundle:
+  name: nba-genie
+  databricks_cli_version: "1.32.0"
+
+variables:
+  owner:
+    description: Propriétaire du dossier privé de l’espace NBA
+    default: ${workspace.current_user.userName}
+  warehouse_id:
+    description: Identifiant du SQL Warehouse nba-finals-2xs
+
+targets:
+  nba:
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${var.owner}/.bundle/nba-genie/nba
+
+resources:
+  genie_spaces:
+    nba_history:
+      title: NBA · 25 saisons en questions
+      warehouse_id: ${var.warehouse_id}
+      file_path: src/nba_history.geniespace.json
+      parent_path: /Workspace/Users/${var.owner}
+      description: >-
+        Résultats NBA de 1990–91 à 2014–15. Une ligne par équipe et par match.
+        Source FiveThirtyEight, Historical NBA Elo (Basketball Reference), CC BY 4.0.
+        Saisons filtrées et colonnes adaptées. https://github.com/fivethirtyeight/data/tree/master/nba-elo

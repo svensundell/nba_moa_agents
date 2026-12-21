@@ -1,0 +1,169 @@
+{
+  "benchmarks": {
+    "questions": [
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT SUM(CASE WHEN points > opponent_points THEN 1 ELSE 0 END) AS victoires,\n",
+              "       SUM(CASE WHEN points < opponent_points THEN 1 ELSE 0 END) AS defaites\n",
+              "FROM nba_dbx_7c7104581e.nba_history.team_games\n",
+              "WHERE season = 1996 AND NOT playoffs AND team = 'CHI' AND venue = 'A'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "ff64a70816a35de9b7831ff9b01f1164",
+        "question": [
+          "Quel est le bilan des Chicago Bulls à l’extérieur en saison régulière 1995-96 ? Donne les victoires et les défaites."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT AVG(points - opponent_points) AS marge\n",
+              "FROM nba_dbx_7c7104581e.nba_history.team_games\n",
+              "WHERE season = 2014 AND playoffs AND team = 'MIA' AND opponent = 'SAS'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "96a35a9cea0d5c0a87b299504c088186",
+        "question": [
+          "En playoffs 2014 face aux Spurs, quel était l’écart moyen de points du Miami Heat, du point de vue de Miami ? Donne la marge signée."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT team, ROUND(AVG(points - opponent_points), 2) AS marge\n",
+              "FROM nba_dbx_7c7104581e.nba_history.team_games\n",
+              "WHERE season = 2008 AND NOT playoffs AND venue = 'H'\n",
+              "GROUP BY team\n",
+              "ORDER BY AVG(points - opponent_points) DESC, team\n",
+              "LIMIT 3"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "37c58099fb7c58789678ee03bc41ff52",
+        "question": [
+          "En saison régulière 2007-08, quelles sont les trois équipes avec la meilleure marge moyenne à domicile ? Donne le code et la marge signée à deux décimales, par ordre décroissant."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT COUNT(DISTINCT game_id) AS matchs\n",
+              "FROM nba_dbx_7c7104581e.nba_history.team_games\n",
+              "WHERE season = 2014 AND NOT playoffs"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "234cea8adb845d25b52834c9bdc1118d",
+        "question": [
+          "Sur toute la ligue, quel est le nombre de rencontres disputées sur la saison 2013-14, hors playoffs ?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT COUNT(*) AS matchs\n",
+              "FROM nba_dbx_7c7104581e.nba_history.team_games\n",
+              "WHERE team = 'OKC' AND game_date >= '2012-01-01' AND game_date < '2013-01-01'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "1488fe047bbc5054adc6ab79ce3e816b",
+        "question": [
+          "Combien de matchs le Thunder (OKC) a-t-il joués pendant l’année civile 2012, saison régulière et playoffs compris ?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT COUNT(DISTINCT game_id) AS matchs\n",
+              "FROM nba_dbx_7c7104581e.nba_history.team_games\n",
+              "WHERE season = 2014 AND NOT playoffs"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "003402ef7eec58aa83e309b88448e43b",
+        "question": [
+          "Combien de matchs de saison régulière ont été joués en NBA en 2013-2014 ?"
+        ]
+      }
+    ]
+  },
+  "config": {
+    "sample_questions": [
+      {
+        "id": "00000000000000000000000000000001",
+        "question": [
+          "Quelles équipes ont gagné le plus de matchs en saison régulière en 1995–96 ? Donne le top 5."
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000002",
+        "question": [
+          "En playoffs 2012, quel était le bilan du Thunder (OKC) par adversaire ?"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000003",
+        "question": [
+          "Quelle équipe a eu le meilleur écart moyen de points à l’extérieur en saison régulière 2014–15 ?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "description": [
+          "Résultats NBA de 1990–91 à 2014–15. Une ligne par équipe et par match. Source FiveThirtyEight, Historical NBA Elo (Basketball Reference), CC BY 4.0. Saisons filtrées et colonnes adaptées. https://github.com/fivethirtyeight/data/tree/master/nba-elo"
+        ],
+        "identifier": "nba_dbx_7c7104581e.nba_history.team_games"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "00000000000000000000000000000064",
+        "question": [
+          "Combien de rencontres en playoffs 2015 ?"
+        ],
+        "sql": [
+          "SELECT COUNT(DISTINCT game_id) AS matchs FROM nba_dbx_7c7104581e.nba_history.team_games WHERE season=2015 AND playoffs"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000065",
+        "question": [
+          "Quel est le bilan des Bulls (CHI) en saison régulière 1997 ?"
+        ],
+        "sql": [
+          "SELECT COUNT_IF(points > opponent_points) AS victoires, COUNT_IF(points < opponent_points) AS defaites FROM nba_dbx_7c7104581e.nba_history.team_games WHERE season=1997 AND NOT playoffs AND team='CHI'"
+        ]
+      }
+    ],
+    "text_instructions": [
+      {
+        "content": [
+          "Réponds en français. Données par équipe, sans statistiques individuelles, de la saison 1990–91 à 2014–15 uniquement. Une saison se termine en season. 2012 signifie la saison 2011–12, sauf demande explicite d’année civile. Précise la phase. Par défaut utilise la saison régulière (NOT playoffs). Chaque match a deux lignes. Compte les matchs de la ligue avec COUNT(DISTINCT game_id), ceux d’une équipe avec COUNT(*) filtré sur team. Victoire si points > opponent_points. Écart signé = points - opponent_points. Respecte les codes historiques. Seattle SEA et Oklahoma City OKC sont distincts. Chicago Bulls CHI, Golden State Warriors GSW, Indiana Pacers IND, San Antonio Spurs SAS, Miami Heat MIA, Lakers LAL, Boston Celtics BOS. Signale les demandes hors périmètre."
+        ],
+        "id": "6e9d26c0bf05440f8917f3fc079c3fcb"
+      }
+    ]
+  },
+  "version": 2
+}

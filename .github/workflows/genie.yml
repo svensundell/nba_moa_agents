@@ -1,0 +1,97 @@
+name: Genie NBA
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/genie.yml"
+      - "deploy/databricks/bundle/**"
+      - "deploy/databricks/history.py"
+      - "deploy/databricks/*benchmarks*.py"
+      - "deploy/databricks/test_bundle.py"
+      - "deploy/databricks/*release*.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/genie.yml"
+      - "deploy/databricks/bundle/**"
+      - "deploy/databricks/history.py"
+      - "deploy/databricks/*benchmarks*.py"
+      - "deploy/databricks/test_bundle.py"
+      - "deploy/databricks/*release*.py"
+  workflow_dispatch:
+    inputs:
+      evaluate:
+        description: "Évaluer les 6 questions Genie (SQL Warehouse payant)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  references:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: deploy/databricks
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+      - uses: databricks/setup-cli@d6159e42bf2213e1392ee66089e8cb402dd61764
+        with:
+          version: "1.32.0"
+      - name: Installer les dépendances de test
+        run: python -m pip install databricks-sdk==0.178.0 PyYAML==6.0.3 check-jsonschema==0.40.0
+      - name: Vérifier le schéma du bundle sans connexion au workspace
+        run: |
+          databricks bundle schema > "$RUNNER_TEMP/schema.json"
+          check-jsonschema --schemafile "$RUNNER_TEMP/schema.json" bundle/databricks.yml
+      - name: Comparer la configuration Genie et les six cas de test
+        run: python -m unittest -v test_bundle test_genie_benchmarks test_genie_release
+      - name: Recalculer les six références SQL sur les données FiveThirtyEight
+        run: |
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/fivethirtyeight/data/6d880e939ad3d11d94c137c911681b3cf718fd74/nba-elo/nbaallelo.csv' -o "$RUNNER_TEMP/nbaallelo.csv"
+          python genie_benchmarks.py "$RUNNER_TEMP/nbaallelo.csv"
+
+  workspace:
+    needs: references
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: nba-genie-workspace
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: databricks/setup-cli@d6159e42bf2213e1392ee66089e8cb402dd61764
+        with:
+          version: "1.32.0"
+      - name: Vérifier la révision de main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+      - name: Déployer sur push ou évaluer sur demande
+        env:
+          DATABRICKS_AUTH_TYPE: github-oidc
+          DATABRICKS_HOST: ${{ secrets.GENIE_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.GENIE_CLIENT_ID }}
+          BUNDLE_VAR_owner: ${{ secrets.GENIE_OWNER }}
+          BUNDLE_VAR_warehouse_id: ${{ secrets.GENIE_WAREHOUSE_ID }}
+          GENIE_SPACE_ID: ${{ secrets.GENIE_SPACE_ID }}
+        working-directory: deploy/databricks
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            python3 genie_release.py deploy
+          elif [[ "${{ inputs.evaluate }}" == "true" && "$GITHUB_RUN_ATTEMPT" == "1" ]]; then
+            python3 genie_release.py evaluate
+          fi
