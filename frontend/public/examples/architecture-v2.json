@@ -1,0 +1,224 @@
+{
+  "version": "v2",
+  "location": "local",
+  "method": "MCP",
+  "model": "simulated",
+  "trace": "c194ea1b1ebb4a37831618cc4f8b85a1",
+  "run": "57349b32b96b438c9987ceb96305103e",
+  "dataset": "e489def63cafecf4e42a8a3f811744fd6ac3a054660052f2fb8c17614bce611c",
+  "date": "2025-06-22",
+  "question": "Qui a gagné hier, de combien, et sur quelles sources ?",
+  "status": "ok",
+  "text": "OKC bat IND 103–91, écart de 12 points. [1][3]\nActualités : 1 · Blessures : 0 · Reddit : 1 [2][4][5]",
+  "exact": true,
+  "evidence": [
+    {
+      "id": 1,
+      "role": "scores",
+      "status": "ok",
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "url": "https://www.espn.com/nba/scoreboard/_/date/20250622",
+      "tool": "nba_scoreboard"
+    },
+    {
+      "id": 2,
+      "role": "news",
+      "status": "ok",
+      "facts": {
+        "count": 1
+      },
+      "url": null,
+      "tool": "nba_headlines"
+    },
+    {
+      "id": 3,
+      "role": "stats",
+      "status": "ok",
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "url": null,
+      "tool": "nba_boxscore"
+    },
+    {
+      "id": 4,
+      "role": "injuries",
+      "status": "ok",
+      "facts": {
+        "count": 0
+      },
+      "url": null,
+      "tool": "nba_injury_headlines"
+    },
+    {
+      "id": 5,
+      "role": "social",
+      "status": "ok",
+      "facts": {
+        "count": 1
+      },
+      "url": null,
+      "tool": "top_posts"
+    }
+  ],
+  "spans": [
+    {
+      "role": "scores",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 4.17,
+      "status": "ok",
+      "evidence_id": 1,
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "end_ms": 15.254
+    },
+    {
+      "role": "scores",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 4.213,
+      "status": "ok",
+      "tool": "nba_scoreboard",
+      "end_ms": 15.246
+    },
+    {
+      "role": "news",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 6.6,
+      "status": "ok",
+      "evidence_id": 2,
+      "facts": {
+        "count": 1
+      },
+      "end_ms": 15.471
+    },
+    {
+      "role": "news",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 6.63,
+      "status": "ok",
+      "tool": "nba_headlines",
+      "end_ms": 15.465
+    },
+    {
+      "role": "stats",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 7.1,
+      "status": "ok",
+      "evidence_id": 3,
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "end_ms": 15.957
+    },
+    {
+      "role": "stats",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 7.181,
+      "status": "ok",
+      "tool": "nba_boxscore",
+      "end_ms": 15.943
+    },
+    {
+      "role": "injuries",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 8.144,
+      "status": "ok",
+      "evidence_id": 4,
+      "facts": {
+        "count": 0
+      },
+      "end_ms": 16.127
+    },
+    {
+      "role": "injuries",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 8.167,
+      "status": "ok",
+      "tool": "nba_injury_headlines",
+      "end_ms": 16.12
+    },
+    {
+      "role": "social",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 8.587,
+      "status": "ok",
+      "evidence_id": 5,
+      "facts": {
+        "count": 1
+      },
+      "end_ms": 15.073
+    },
+    {
+      "role": "social",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 8.599,
+      "status": "ok",
+      "tool": "top_posts",
+      "end_ms": 15.053
+    },
+    {
+      "role": "analyst",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 18.213,
+      "status": "ok",
+      "end_ms": 18.358
+    },
+    {
+      "role": "narrative",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 18.299,
+      "status": "ok",
+      "end_ms": 18.401
+    },
+    {
+      "role": "editor",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 22.727,
+      "status": "ok",
+      "end_ms": 22.821
+    },
+    {
+      "role": "review",
+      "kind": "validation",
+      "turn": 0,
+      "start_ms": 23.521,
+      "status": "ok",
+      "end_ms": 23.717
+    },
+    {
+      "role": "review",
+      "kind": "models",
+      "turn": 0,
+      "start_ms": 23.68,
+      "status": "ok",
+      "end_ms": 23.686
+    }
+  ],
+  "elapsed_ms": 713.29,
+  "tokens": 0,
+  "input_tokens": null,
+  "output_tokens": null,
+  "cost": 0,
+  "currency": "EUR",
+  "mcp": 5
+}

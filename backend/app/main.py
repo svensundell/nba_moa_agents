@@ -12,7 +12,9 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app import __version__
 from app.api.account import router as account_router
+from app.api.architectures import router as architecture_router
 from app.api.routes import router
+from app.api.sports import router as sports_router
 from app.core.config import PROJECT_ROOT, get_settings
 from app.core.logging import configure_logging
 from app.db import close_engine, configure_engine, get_session_factory, ping, upgrade_head
@@ -99,6 +101,8 @@ def create_app() -> FastAPI:
             https_only=settings.public_origin.startswith("https://"),
         )
     app.include_router(account_router, prefix="/api")
+    app.include_router(architecture_router, prefix="/api")
+    app.include_router(sports_router, prefix="/api")
     app.include_router(router, prefix="/api")
 
     if settings.serve_frontend:

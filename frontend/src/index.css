@@ -99,8 +99,8 @@
   .score-numbers div span { @apply font-mono text-xs font-semibold tracking-wider; }
   .score-numbers strong { @apply text-4xl font-bold leading-none tracking-tight text-white tabular-nums lg:text-6xl; }
   .hero-actions .btn { @apply bg-[#efab66] text-[#211306] hover:bg-[#ffd2a4]; }
-  .workspace { @apply scroll-mt-3; }
-  .mode-nav { @apply grid grid-cols-2 gap-1 rounded-xl border border-border bg-panel p-1 sm:grid-cols-4; }
+  .workspace { @apply scroll-mt-3 mt-5; }
+  .mode-nav { @apply grid grid-cols-2 gap-1 rounded-xl border border-border bg-panel p-1 sm:grid-cols-5; }
   .mode-nav button { @apply rounded-lg px-2 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100; }
   .mode-nav button[aria-current="page"] { @apply bg-[#142438] text-white; }
   .section-title { @apply text-xl font-bold tracking-tight text-slate-900; }

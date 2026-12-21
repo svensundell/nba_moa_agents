@@ -1,0 +1,167 @@
+name: Brief NBA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/brief.yml"
+      - "deploy/azure/**"
+      - "deploy/databricks/brief/**"
+      - "deploy/databricks/sports_mcp/**"
+      - "deploy/databricks/package-live.sh"
+      - "deploy/databricks/app.yaml"
+      - "deploy/databricks/requirements.txt"
+      - "deploy/foundry/**"
+      - "deploy/check_brief.py"
+      - "experiments/maf/**"
+      - "backend/**"
+      - "mcp_servers/**"
+      - "frontend/**"
+      - "uv.lock"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Publier le site F1 ou démarrer, tester et arrêter un calcul payant"
+        type: choice
+        required: true
+        options: [site, databricks, foundry]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brief-nba-production
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: "0.9.26"
+      - run: uv run --directory experiments/maf --frozen pytest -q
+      - run: uv run --directory backend --frozen --extra dev pytest -q tests/test_architectures.py tests/test_sports.py
+      - run: uv run --no-project --with pyyaml python deploy/test_delivery.py
+      - name: Vérifier main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+
+  databricks:
+    needs: tests
+    if: github.event_name == 'push' || (inputs.target == 'databricks' && github.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DATABRICKS_HOST: ${{ secrets.GENIE_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.BRIEF_CLIENT_ID }}
+      DATABRICKS_AUTH_TYPE: github-oidc
+      BUNDLE_VAR_owner: ${{ secrets.GENIE_OWNER }}
+      BRIEF_CONFIG: ${{ secrets.BRIEF_CONFIG }}
+      PYTHONPATH: ${{ github.workspace }}/deploy
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.11"
+      - uses: databricks/setup-cli@d6159e42bf2213e1392ee66089e8cb402dd61764
+        with:
+          version: "1.32.0"
+      - run: python -m pip install -q PyYAML==6.0.3 databricks-sdk==0.178.0
+      - name: Publier les deux sources sans démarrage
+        run: python deploy/databricks/brief/release.py deploy
+      - name: Démarrer les Apps et vérifier un brief avec Genie
+        if: inputs.target == 'databricks'
+        timeout-minutes: 20
+        run: python -u deploy/databricks/brief/release.py test
+      - name: Seconde vérification de l’arrêt
+        if: always() && inputs.target == 'databricks'
+        run: python deploy/databricks/brief/release.py stop
+
+  azure:
+    needs: tests
+    if: github.event_name == 'push' || (inputs.target != 'databricks' && github.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+      TF_VAR_subscription: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_foundry_name: ${{ secrets.AI_ACCOUNT }}
+      TF_STORAGE: ${{ secrets.TF_STORAGE }}
+      FOUNDRY_PROJECT_ENDPOINT: https://${{ secrets.AI_ACCOUNT }}.services.ai.azure.com/api/projects/nba
+      NBA_LINUX_PACKAGES: ${{ github.workspace }}/agent-libs
+      NBA_SPORTS_VERSION: "2"
+      NBA_TOOLBOX_VERSION: "2"
+      FOUNDRY_AGENT_VERSION: "1"
+      PYTHONPATH: ${{ github.workspace }}/deploy:${{ github.workspace }}/experiments/maf
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: "1.14.7"
+          terraform_wrapper: false
+      - name: Refuser toute dérive de l'infrastructure
+        working-directory: deploy/azure/infra
+        run: |
+          terraform fmt -check
+          terraform init -input=false -lockfile=readonly -backend-config="storage_account_name=$TF_STORAGE"
+          terraform validate
+          terraform plan -input=false -detailed-exitcode -no-color > "$RUNNER_TEMP/plan.log"
+          grep 'No changes' "$RUNNER_TEMP/plan.log"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: "0.9.26"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: inputs.target != 'foundry'
+        with:
+          node-version: "22"
+      - name: Construire le site
+        if: inputs.target != 'foundry'
+        run: |
+          npm ci --prefix frontend
+          bash deploy/azure/package.sh "$RUNNER_TEMP/site.zip"
+      - uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08
+        if: inputs.target == 'site'
+        with:
+          version: "1.41.0"
+      - name: Publier et vérifier le site F1
+        if: inputs.target == 'site'
+        run: bash deploy/azure/site.sh "$RUNNER_TEMP/site.zip"
+      - name: Préparer le code Foundry pour Linux
+        if: inputs.target == 'foundry'
+        run: |
+          uv sync --directory experiments/maf --frozen
+          uv pip install --python-version 3.13 --python-platform x86_64-manylinux_2_28 --only-binary=:all: --target "$NBA_LINUX_PACKAGES" -r deploy/foundry/requirements.txt
+      - name: Publier et tester une version de nba-graph
+        if: inputs.target == 'foundry'
+        timeout-minutes: 15
+        run: experiments/maf/.venv/bin/python -u deploy/foundry/release.py test
+      - name: Confirmer l’arrêt de Foundry
+        if: always() && inputs.target == 'foundry'
+        run: experiments/maf/.venv/bin/python deploy/foundry/release.py stop

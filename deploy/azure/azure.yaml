@@ -1,0 +1,7 @@
+name: nba-brief
+services:
+  web:
+    project: ../../backend
+    host: appservice
+    language: py
+    resourceName: nba-moa-sven

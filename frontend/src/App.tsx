@@ -9,6 +9,7 @@ import { AccessGate } from "./components/AccessGate";
 import type { AgentStatus, FlowProps } from "./components/AgentFlow";
 import { CitedMarkdown } from "./components/CitedMarkdown";
 
+import { Architectures } from "./components/Architectures";
 import { EventLog } from "./components/EventLog";
 import { RunMetricsPanel } from "./components/RunMetricsPanel";
 import { SourcesBibliography } from "./components/SourcesBibliography";
@@ -17,13 +18,13 @@ const AgentFlow = lazy(() => import("./components/AgentFlow").then((mod) => ({ d
 const EvalDashboard = lazy(() => import("./components/EvalDashboard").then((mod) => ({ default: mod.EvalDashboard })));
 
 type RunMode = "query" | "brief" | "compare";
-type View = RunMode | "examples" | "history";
+type View = RunMode | "architectures" | "examples" | "history";
 type Example = "finals" | "brief";
 const REPO = "https://github.com/svensundell/nba_moa_agents";
 const CI = `${REPO}/actions/workflows/ci.yml`;
 const COPY = {
   fr: {
-    views: { query: "Copilot", brief: "Brief multi-agent", compare: "Comparaison", examples: "Exemples et qualité", history: "Mon historique" },
+    views: { architectures: "Architectures", query: "Copilot", brief: "Brief multi-agent", compare: "Comparaison", examples: "Exemples et qualité", history: "Mon historique" },
     headline: "La NBA, sources à l’appui.",
     summary: "J’ai créé un assistant NBA qui interroge ESPN, balldontlie et Reddit via MCP. Un graphe LangGraph orchestre le brief multi-agent. Chaque exécution expose les appels d’outils et les mesures.",
     live: "Essayer la question en direct",
@@ -65,7 +66,7 @@ const COPY = {
     },
   },
   en: {
-    views: { query: "Copilot", brief: "Multi-agent brief", compare: "Compare", examples: "Examples & quality", history: "My history" },
+    views: { architectures: "Architectures", query: "Copilot", brief: "Multi-agent brief", compare: "Compare", examples: "Examples & quality", history: "My history" },
     headline: "NBA answers you can verify.",
     summary: "I built an NBA assistant that queries ESPN, balldontlie and Reddit through MCP. A LangGraph workflow runs the multi-agent brief. Every run shows its tool calls and metrics.",
     live: "Try the live question", recorded: "View the recorded example",
@@ -111,7 +112,7 @@ type Copy = (typeof COPY)[LanguageCode];
 function currentView(): { view: View; example: Example } {
   const params = new URLSearchParams(location.search);
   const view = params.get("view");
-  if (view === "query" || view === "brief" || view === "compare" || view === "history") return { view, example: "finals" };
+  if (view === "architectures" || view === "query" || view === "brief" || view === "compare" || view === "history") return { view, example: "finals" };
   if (params.has("example")) return { view: "examples", example: params.get("example") === "brief" ? "brief" : "finals" };
   return { view: "brief", example: "finals" };
 }
@@ -148,7 +149,7 @@ export default function App() {
   const [recorded, setRecorded] = useState<RunResult | null>(null);
   const [exampleError, setExampleError] = useState(false);
 
-  const result = view === "examples" || view === "history" ? null : results[view] ?? null;
+  const result = view === "architectures" || view === "examples" || view === "history" ? null : results[view] ?? null;
   const quotaEmpty = health?.demo_runs_remaining === 0 && !getOpenRouterKey();
   const ready = Boolean(health?.mcp_initialised && health.database_ok && hasRunCredentials(health) && !quotaEmpty);
   const recordedPath = view === "examples" && example === "brief" ? "/examples/brief-en.json" : `/examples/finals-${language}.json`;
@@ -301,7 +302,7 @@ export default function App() {
 
   const traceEvents = useMemo(() => result?.events ?? (active?.mode === view ? events : []), [active, events, result, view]);
   const currentRunning = active?.mode === view;
-  const runOptions = view !== "examples" && view !== "history";
+  const runOptions = view !== "architectures" && view !== "examples" && view !== "history";
   const agentGraph = (
     <AgentGraph
       initiallyOpen={view === "brief"}
@@ -330,7 +331,7 @@ export default function App() {
         </div>
       </header>
       <main className="page-width pb-10">
-        <section className="court-hero">
+        {view !== "architectures" && <section className="court-hero">
           <div className="hero-copy">
             <h1>{t.headline}</h1>
             <p>{t.summary}</p>
@@ -355,15 +356,16 @@ export default function App() {
             </div>
             <p>{t.finalScore}</p>
           </div>
-        </section>
+        </section>}
 
         <section className="workspace space-y-4" ref={workspace} aria-label={t.views[view]}>
           <nav className="mode-nav" aria-label={language === "fr" ? "Modes de la démo" : "Demo modes"}>
-            {(["brief", "query", "compare", "examples"] as const).map((item) => (
+            {(["brief", "query", "compare", "architectures", "examples"] as const).map((item) => (
               <button type="button" key={item} aria-current={view === item ? "page" : undefined} onClick={() => move(item)}>{t.views[item]}</button>
             ))}
           </nav>
           {accountError && <p className="notice-error" role="alert">{t.accountError}</p>}
+          {view === "architectures" && <Architectures language={language} />}
           {view === "brief" && agentGraph}
           {runOptions && (
             <>

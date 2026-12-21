@@ -1,0 +1,14 @@
+command: ['python', '-m', 'nba.dbx_live']
+env:
+  - name: NBA_INTERNAL
+    valueFrom: nba-internal
+  - name: MLFLOW_TRACKING_URI
+    value: 'databricks'
+  - name: MLFLOW_ENABLE_ASYNC_TRACE_LOGGING
+    value: 'true'
+  - name: MLFLOW_DISABLE_AGENT_HINT
+    value: '1'
+  - name: MLFLOW_HTTP_REQUEST_TIMEOUT
+    value: '10'
+  - name: MLFLOW_HTTP_REQUEST_MAX_RETRIES
+    value: '1'

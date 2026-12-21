@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA · Atelier Microsoft Agent Framework</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:5vh 5vw;max-width:1080px;background:#111922;color:#eaf1f8;font:16px/1.5 system-ui}
+header,form{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #47515c;padding-bottom:18px}b,a{color:#fcad60}
+h1{font-size:clamp(30px,5vw,58px);letter-spacing:-.05em;line-height:1.04;margin-bottom:12px}
+p{color:#b6c8d8}select,button{padding:10px 16px;font:inherit;border:0;border-radius:6px;color:#122131}button{background:#fcad60;font-weight:bold;cursor:pointer}
+form{justify-content:start;margin:28px 0}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:26px}
+section{padding:20px;background:#1a2633;border-radius:10px}h2{font-size:18px;margin:0 0 16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px}
+#answer{white-space:pre-line;font-size:21px;margin-bottom:24px}details{border-top:1px solid #47515c;padding:10px 0}summary{cursor:pointer}
+</style>
+<header><b>NBA &nbsp; / &nbsp; 5 → 2 → 1</b><span>Microsoft Agent Framework · local</span></header>
+<h1>Brief du 23 juin 2025</h1>
+<p>Match du 22 juin · Données figées · Relecteur simulé · Aucune publication</p>
+<form><select aria-label="Scénario"><option value="demo">Panne Reddit et score contradictoire</option><option value="normal">Toutes les sources</option><option value="conflict">Contradiction persistante</option><option value="missing">Score manquant</option></select><button>Exécuter le brief</button></form>
+<article><section><h2>Déroulé</h2><pre id="log" aria-live="polite">En attente du lancement.</pre></section>
+<section><h2>Résultat et preuves</h2><div id="answer">Qui a gagné hier et de combien ?</div><div id="proof"></div></section></article>
+<script>
+const token=location.hash.slice(1),pick=s=>document.querySelector(s)
+history.replaceState(null,'','/')
+pick('form').onsubmit=e=>{
+ e.preventDefault()
+ const button=pick('button'),log=pick('#log'),answer=pick('#answer'),proof=pick('#proof')
+ button.disabled=true;log.textContent='Ouverture des serveurs MCP…\n';answer.textContent='';proof.replaceChildren()
+ const ws=new WebSocket('ws://'+location.host+'/api/ws/run')
+ ws.onopen=()=>ws.send(JSON.stringify({token,case:pick('select').value}))
+ ws.onclose=()=>{button.disabled=false;if(!answer.textContent)answer.textContent='Connexion interrompue. Relancez la commande web.'}
+ ws.onmessage=({data})=>{
+ const f=JSON.parse(data)
+ if(f.kind==='event'&&f.event.type!=='tool'){
+ const x=f.event;log.textContent+=x.timestamp.slice(11,23)+'  '+x.agent+'  '+x.content+'\n'}
+ if(f.kind==='error')answer.textContent=f.message
+ if(f.kind==='result'){
+ answer.textContent=f.result.final_brief
+ for(const c of f.result.source_citations){
+ const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre')
+ s.textContent='['+c.id+'] '+c.provider+' / '+c.tool;p.textContent=c.excerpt+'\n'+c.retrieved_at;d.append(s,p)
+ if(c.url){const a=document.createElement('a');a.textContent='Voir le tableau ESPN';a.href=c.url;a.target='_blank';a.rel='noreferrer';d.append(a)}
+ proof.append(d)}}}}
+</script></html>

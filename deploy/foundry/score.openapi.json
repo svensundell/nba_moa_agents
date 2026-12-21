@@ -1,0 +1,11 @@
+{
+  "openapi":"3.0.3",
+  "info":{"title":"NBA Finals fixture","version":"1.0.0"},
+  "servers":[{"url":"https://nba-moa-sven.azurewebsites.net"}],
+  "paths":{"/examples/nba-score.json":{"get":{
+    "operationId":"getFinalScore","description":"Read the public Finals Game 7 fixture for June 22 2025.",
+    "responses":{"200":{"description":"Scoreboard","content":{"application/json":{"schema":{"type":"object","properties":{
+      "dataset":{"type":"string"},"date":{"type":"string"},"game":{"type":"string"},"scoreboard":{"type":"object","properties":{"OKC":{"type":"integer"},"IND":{"type":"integer"}}}
+    }}}}}}
+  }}}
+}

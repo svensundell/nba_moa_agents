@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA · Vérifier un score</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#13263c;font:17px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header{background:#13263c;color:#fff}header div,main{width:min(920px,92%);margin:auto}header div{display:flex;justify-content:space-between;align-items:center;padding:15px 0;gap:12px}
+header b{font-size:21px;letter-spacing:-.04em}header i{color:#ff9959}small,label{font:600 .78rem/1.55 Menlo,monospace}header small{color:#cfdfec;text-align:right}
+main{padding:42px 0}h1{font:500 clamp(2.4rem,5vw,4.2rem)/1.07 Georgia;letter-spacing:-.04em;margin:0}p{color:#40566a;margin:12px 0 20px}
+form{display:flex;gap:13px;flex-wrap:wrap;align-items:end;padding:20px;background:#e6efec;border-top:3px solid #096558}
+label{flex:1;min-width:170px}input,button,select{font:inherit;font-family:inherit;color:inherit;background:white;border:1px solid #aebfc2;padding:11px 15px;border-radius:4px}input{display:block;width:100%;margin-top:5px;height:46px;font:1rem Arial}
+button{color:white;background:#096558;border:0;cursor:pointer;font-weight:650;min-height:46px}button:hover{background:#044740}button:disabled{opacity:.6;cursor:progress}button:focus-visible,input:focus-visible{outline:3px solid #d36429;outline-offset:3px}
+#status{margin-top:19px;font-weight:600}#choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+h2{font-size:1.28rem;margin:23px 0 8px}#headline{padding:18px;background:#13263c;color:#fff;font-size:clamp(1.25rem,3vw,2rem);text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}section{border-top:2px solid #9fb6bf;padding:10px 0}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #d8e0de;padding:5px 0;font-variant-numeric:tabular-nums}.row:last-child{font-weight:bold;color:#08665d}
+a{color:#08665d;overflow-wrap:anywhere}pre{padding:16px;background:#eff2f4;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem}summary{cursor:pointer;font-weight:bold}
+@media(max-width:620px){.grid{grid-template-columns:1fr}form,form button{width:100%}header small{font-size:.67rem}main{padding:24px 0}}
+</style></head>
+<body><header><div><b>NBA <i>/</i> AGENTS</b><small>MAF · DONNÉES À LA DEMANDE</small></div></header>
+<main><h1>Du match aux preuves</h1>
+<p>Choisis un jour de match, heure de New York. Le calendrier identifie le match. Cinq collectes vérifient ensuite le score et recherchent le contexte.</p>
+<label id="choice">Exécution privée <select id="platform"><option value="foundry">Foundry · Hosted Agent</option><option value="databricks">Databricks Apps · Genie</option></select></label><p id="where"></p><form><label>Jour du match<input id="day" type="date"  required></label>
+<label>Équipe facultative<input id="team" placeholder="Ex. OKC, IND, BOS" pattern="[A-Za-z0-9]{2,4}" maxlength="4"></label><button id="submit">Lancer le graphe</button></form>
+<div role="status" id="status">Aucune requête envoyée.</div><div id="choices"></div>
+<div id="result"></div><p>ESPN fournit le tableau et les points individuels. Une incohérence bloque le score. Les motifs d’absence proviennent de la feuille du match. Les liens publics de r/nba sont recherchés via Arctic Shift.</p></main>
+<script>
+const $=s=>document.querySelector(s), form=$('form')
+const local=location.hostname==='127.0.0.1'
+$('#choice').hidden=local
+$('#where').textContent=local?'Graphe sur ce Mac · Toolbox Foundry distante · Sans relecture LLM':'Accès propriétaire requis · Une exécution consomme une place du quota privé. Les hébergements sont arrêtés hors démonstration.'
+$('#day').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date(Date.now()-86400000))
+$('#platform').onchange=()=>{clearResults();$('#status').textContent='Nouvelle sélection.'}
+function add(parent,tag,text='',cls=''){let e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e}
+function clearResults(){$('#choices').replaceChildren();$('#result').replaceChildren()}
+form.oninput=()=>{clearResults();$('#status').textContent='Nouvelle sélection. Lance la recherche.'}
+form.onsubmit=async e=>{
+ e.preventDefault();clearResults()
+ const body={mode:'sports',day:$('#day').value,team:$('#team').value.toUpperCase()||null}
+ const status=$('#status'),out=$('#result')
+ status.textContent='Consultation des sources sportives…'
+ for(const el of form.elements)el.disabled=true
+ try{
+ const r=await fetch(local?'/scores':'/api/architectures/'+$('#platform').value+'/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(!r.ok){status.textContent=({403:'Session propriétaire requise.',429:'Quota atteint ou recherche en cours.',503:'Hébergement arrêté. Aucun appel de calcul lancé.'})[r.status]||'Service indisponible.';return}
+ const x=await r.json()
+ status.textContent=({conflict:'Désaccord persistant entre la feuille et le score.',abstain:'La relecture n’a pas validé la réponse.',choose_team:'Plusieurs rencontres. Choisis une affiche pour vérifier le résultat.',no_game:'Aucun match trouvé pour cette sélection.',unfinished:'Match non terminé. Le score final reste à confirmer.',verified:'Les deux totaux correspondent au tableau des scores.',unavailable:'Données indisponibles ou incohérentes. Aucun vainqueur annoncé.'})[x.status]
+ for(const names of x.games||[]){const btn=add($('#choices'),'button',names.join(' / '));btn.onclick=()=>{$('#team').value=names[0];form.requestSubmit()}}
+ if(x.status==='verified'){
+ add(out,'h2',x.text).id='headline'
+ add(out,'p',x.location+' · '+(x.toolbox||'Genie SQL')+' · '+(x.review==='OK'?'Relecture validée par nba-referee':'Contrôles numériques'))
+ const ctx=x.context||{}
+ add(out,'h2','Autour du match')
+ const state=role=>x.calls.find(c=>c.tool.endsWith(role))?.status==='empty'?'Aucune entrée trouvée dans la recherche.':'Source indisponible.'
+ add(out,'p','Presse · '+(ctx.news?.headline||state('news')))
+ add(out,'p','Absences signalées · '+(ctx.injuries?.absences.map(a=>a.name+' ('+a.team+') — '+a.reason).join(' · ')||state('injuries')))
+ if(ctx.social?.thread){const a=add(out,'a','Voir le fil d’après-match sur r/nba ↗');a.href=ctx.social.thread;a.target='_blank';a.rel='noopener noreferrer'}
+ else add(out,'p','Discussion · '+state('social'))
+ if(x.genie){add(out,'h2','Requête SQL de Genie');add(out,'pre',x.genie.sql)}
+ add(out,'h2','Les points de chaque joueur')
+ const grid=add(out,'div','','grid')
+ for(const t of x.players){
+ const pane=add(grid,'section');add(pane,'b',t.team)
+ for(const a of t.players){const line=add(pane,'div','','row');add(line,'span',a.name);add(line,'b',a.points)}
+ const sum=add(pane,'div','','row');add(sum,'span','Somme / score ESPN');add(sum,'b',x.totals[t.team]+' / '+x.scores[t.team])
+ }}
+ add(out,'h2','Chronologie des collectes')
+ for(const c of x.calls){
+ const sect=add(out,'section')
+ add(sect,'b',c.tool+' · '+c.status+' · départ +'+c.start_ms+' ms · durée '+c.elapsed_ms+' ms')
+ add(sect,'div',JSON.stringify(c.arguments))
+ if(c.urls?.length){for(const url of c.urls){const a=add(sect,'a',new URL(url).hostname+' ↗  ');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}add(sect,'small',' · '+c.retrieved_at)}
+ else add(sect,'div','Appel interrompu ou réponse inexploitable.')
+ }
+ const more=add(out,'details');add(more,'summary','Voir la trace JSON');add(more,'pre',JSON.stringify(x,null,2))
+ }catch{status.textContent='Service indisponible. Aucun résultat de secours.'}
+ finally{for(const el of form.elements)el.disabled=false}
+}
+</script></body></html>

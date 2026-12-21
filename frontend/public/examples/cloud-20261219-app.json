@@ -1,0 +1,226 @@
+{
+  "version": "v2",
+  "location": "App Service",
+  "method": "Foundry Toolbox + MCP stdio",
+  "model": "service/nba-referee@1",
+  "trace": "ff66d5cdcdc14cc7bb219e7661016302",
+  "run": "6f12cc5aaab24fd08a3828e9dce99617",
+  "dataset": "e489def63cafecf4e42a8a3f811744fd6ac3a054660052f2fb8c17614bce611c",
+  "date": "2025-06-22",
+  "question": "Qui a gagné hier, de combien, et sur quelles sources ?",
+  "status": "ok",
+  "text": "OKC bat IND 103–91, écart de 12 points. [1][3]\nActualités : 1 · Blessures : 0 · Reddit : 1 [2][4][5]",
+  "exact": true,
+  "evidence": [
+    {
+      "id": 1,
+      "role": "scores",
+      "status": "ok",
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "url": "https://www.espn.com/nba/scoreboard/_/date/20250622",
+      "tool": "nba___getFinalScore"
+    },
+    {
+      "id": 2,
+      "role": "news",
+      "status": "ok",
+      "facts": {
+        "count": 1
+      },
+      "url": null,
+      "tool": "nba_headlines"
+    },
+    {
+      "id": 3,
+      "role": "stats",
+      "status": "ok",
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "url": null,
+      "tool": "nba_boxscore"
+    },
+    {
+      "id": 4,
+      "role": "injuries",
+      "status": "ok",
+      "facts": {
+        "count": 0
+      },
+      "url": null,
+      "tool": "nba_injury_headlines"
+    },
+    {
+      "id": 5,
+      "role": "social",
+      "status": "ok",
+      "facts": {
+        "count": 1
+      },
+      "url": null,
+      "tool": "top_posts"
+    }
+  ],
+  "spans": [
+    {
+      "role": "scores",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 229.799,
+      "status": "ok",
+      "evidence_id": 1,
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "end_ms": 544.864
+    },
+    {
+      "role": "scores",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 229.849,
+      "status": "ok",
+      "tool": "nba___getFinalScore",
+      "end_ms": 544.819
+    },
+    {
+      "role": "news",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 231.328,
+      "status": "ok",
+      "evidence_id": 2,
+      "facts": {
+        "count": 1
+      },
+      "end_ms": 255.242
+    },
+    {
+      "role": "news",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 231.36,
+      "status": "ok",
+      "tool": "nba_headlines",
+      "end_ms": 255.203
+    },
+    {
+      "role": "stats",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 233.71,
+      "status": "ok",
+      "evidence_id": 3,
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "end_ms": 256.163
+    },
+    {
+      "role": "stats",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 233.742,
+      "status": "ok",
+      "tool": "nba_boxscore",
+      "end_ms": 256.147
+    },
+    {
+      "role": "injuries",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 239.549,
+      "status": "ok",
+      "evidence_id": 4,
+      "facts": {
+        "count": 0
+      },
+      "end_ms": 256.366
+    },
+    {
+      "role": "injuries",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 239.601,
+      "status": "ok",
+      "tool": "nba_injury_headlines",
+      "end_ms": 256.354
+    },
+    {
+      "role": "social",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 240.371,
+      "status": "ok",
+      "evidence_id": 5,
+      "facts": {
+        "count": 1
+      },
+      "end_ms": 255.609
+    },
+    {
+      "role": "social",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 240.395,
+      "status": "ok",
+      "tool": "top_posts",
+      "end_ms": 255.592
+    },
+    {
+      "role": "analyst",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 547.363,
+      "status": "ok",
+      "end_ms": 547.62
+    },
+    {
+      "role": "narrative",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 547.558,
+      "status": "ok",
+      "end_ms": 566.496
+    },
+    {
+      "role": "editor",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 567.665,
+      "status": "ok",
+      "end_ms": 567.776
+    },
+    {
+      "role": "review",
+      "kind": "validation",
+      "turn": 0,
+      "start_ms": 568.668,
+      "status": "ok",
+      "end_ms": 2060.893
+    },
+    {
+      "role": "review",
+      "kind": "models",
+      "turn": 0,
+      "start_ms": 569.028,
+      "status": "ok",
+      "end_ms": 2060.8
+    }
+  ],
+  "elapsed_ms": 36228.47,
+  "tokens": 259,
+  "input_tokens": 257,
+  "output_tokens": 2,
+  "cost": 0.0001058,
+  "currency": "EUR",
+  "mcp": 5,
+  "review": "service/nba-referee@1",
+  "round_trip_ms": 43100
+}

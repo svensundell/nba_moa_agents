@@ -1,0 +1,35 @@
+bundle:
+  name: nba-brief
+  databricks_cli_version: "1.32.0"
+
+variables:
+  owner:
+    description: Propriétaire de l’état du bundle
+    default: ${workspace.current_user.userName}
+
+targets:
+  nba:
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${var.owner}/.bundle/nba-brief/nba
+
+sync:
+  include:
+    - src/**
+
+resources:
+  apps:
+    sports:
+      name: nba-sports-mcp
+      compute_size: MEDIUM
+      source_code_path: ./src/sports
+    finals:
+      name: nba-finals
+      compute_size: MEDIUM
+      source_code_path: ./src/finals
+      resources:
+        - name: nba-internal
+          secret:
+            key: nba-internal
+            scope: nba-finals
+            permission: READ

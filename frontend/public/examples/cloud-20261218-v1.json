@@ -1,0 +1,249 @@
+{
+  "version": "v1",
+  "location": "App Service",
+  "method": "MCP",
+  "model": "openai/gpt-4.1-mini",
+  "trace": "f78ca0bbf10145fdb2e82c2712d96fc3",
+  "run": "a5b55be8a717427289617bcc313a2d50",
+  "dataset": "e489def63cafecf4e42a8a3f811744fd6ac3a054660052f2fb8c17614bce611c",
+  "date": "2025-06-22",
+  "question": "Qui a gagné hier, de combien, et sur quelles sources ?",
+  "status": "ok",
+  "text": "OKC bat IND 103–91, écart de 12 points. [1][3]\nActualités : 1 · Blessures : 0 · Reddit : 1 [2][4][5]",
+  "exact": true,
+  "evidence": [
+    {
+      "id": 1,
+      "role": "scores",
+      "status": "ok",
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "url": "https://www.espn.com/nba/scoreboard/_/date/20250622",
+      "tool": "nba_scoreboard"
+    },
+    {
+      "id": 2,
+      "role": "news",
+      "status": "ok",
+      "facts": {
+        "count": 1
+      },
+      "url": null,
+      "tool": "nba_headlines"
+    },
+    {
+      "id": 3,
+      "role": "stats",
+      "status": "ok",
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "url": null,
+      "tool": "nba_boxscore"
+    },
+    {
+      "id": 4,
+      "role": "injuries",
+      "status": "ok",
+      "facts": {
+        "count": 0
+      },
+      "url": null,
+      "tool": "nba_injury_headlines"
+    },
+    {
+      "id": 5,
+      "role": "social",
+      "status": "ok",
+      "facts": {
+        "count": 1
+      },
+      "url": null,
+      "tool": "top_posts"
+    }
+  ],
+  "spans": [
+    {
+      "role": "scores",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 0.556,
+      "status": "ok",
+      "evidence_id": 1,
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "end_ms": 54.001
+    },
+    {
+      "role": "scores",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 0.628,
+      "status": "ok",
+      "tool": "nba_scoreboard",
+      "end_ms": 53.961
+    },
+    {
+      "role": "news",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 36.649,
+      "status": "ok",
+      "evidence_id": 2,
+      "facts": {
+        "count": 1
+      },
+      "end_ms": 54.872
+    },
+    {
+      "role": "news",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 36.721,
+      "status": "ok",
+      "tool": "nba_headlines",
+      "end_ms": 54.859
+    },
+    {
+      "role": "stats",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 38.157,
+      "status": "ok",
+      "evidence_id": 3,
+      "facts": {
+        "OKC": 103,
+        "IND": 91
+      },
+      "end_ms": 55.12
+    },
+    {
+      "role": "stats",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 38.21,
+      "status": "ok",
+      "tool": "nba_boxscore",
+      "end_ms": 55.106
+    },
+    {
+      "role": "injuries",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 39.526,
+      "status": "ok",
+      "evidence_id": 4,
+      "facts": {
+        "count": 0
+      },
+      "end_ms": 55.394
+    },
+    {
+      "role": "injuries",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 39.567,
+      "status": "ok",
+      "tool": "nba_injury_headlines",
+      "end_ms": 55.379
+    },
+    {
+      "role": "social",
+      "kind": "role",
+      "turn": 0,
+      "start_ms": 40.793,
+      "status": "ok",
+      "evidence_id": 5,
+      "facts": {
+        "count": 1
+      },
+      "end_ms": 54.697
+    },
+    {
+      "role": "social",
+      "kind": "tools",
+      "turn": 0,
+      "start_ms": 40.829,
+      "status": "ok",
+      "tool": "top_posts",
+      "end_ms": 54.677
+    },
+    {
+      "role": "injuries",
+      "kind": "node",
+      "start_ms": 921.1450160014591,
+      "end_ms": 921.4699170002076,
+      "status": "ok"
+    },
+    {
+      "role": "news",
+      "kind": "node",
+      "start_ms": 921.4875170014365,
+      "end_ms": 921.5185170010171,
+      "status": "ok"
+    },
+    {
+      "role": "scores",
+      "kind": "node",
+      "start_ms": 921.5307180015897,
+      "end_ms": 921.5553180015503,
+      "status": "ok"
+    },
+    {
+      "role": "social",
+      "kind": "node",
+      "start_ms": 921.5644180017206,
+      "end_ms": 921.5817180006651,
+      "status": "ok"
+    },
+    {
+      "role": "stats",
+      "kind": "node",
+      "start_ms": 921.59051800037,
+      "end_ms": 921.6083180013028,
+      "status": "ok"
+    },
+    {
+      "role": "analyst",
+      "kind": "node",
+      "start_ms": 923.0924240014373,
+      "end_ms": 923.2148250007539,
+      "status": "ok"
+    },
+    {
+      "role": "narrative",
+      "kind": "node",
+      "start_ms": 923.2258250008398,
+      "end_ms": 923.2747250002957,
+      "status": "ok"
+    },
+    {
+      "role": "editor",
+      "kind": "node",
+      "start_ms": 924.246929001596,
+      "end_ms": 924.995833001516,
+      "status": "ok"
+    },
+    {
+      "role": "review",
+      "kind": "models",
+      "turn": 0,
+      "start_ms": 29380.761,
+      "status": "ok",
+      "end_ms": 35577.684
+    }
+  ],
+  "elapsed_ms": 41573.26,
+  "tokens": 259,
+  "input_tokens": 257,
+  "output_tokens": 2,
+  "cost": 0.000106,
+  "currency": "USD",
+  "mcp": 5,
+  "round_trip_ms": 49656
+}
