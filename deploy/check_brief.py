@@ -6,7 +6,8 @@ SCORE = {"IND": 91, "OKC": 103}
 
 def check(result, cloud):
     calls = result.get("calls", [])
-    tools = {c["tool"].split("___")[-1] for c in calls if c["status"] == "ok"}
+    prefix = {"databricks": "get_", "foundry": "nba___"}[cloud]
+    tools = {c["tool"].removeprefix(prefix) for c in calls if c["status"] == "ok"}
     if (
         result.get("request") != REQUEST
         or result.get("status") != "verified"

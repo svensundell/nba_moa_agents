@@ -56,6 +56,9 @@ class Delivery(unittest.TestCase):
         g = dict(
             rows=25, batch="sample", sql="SELECT ...", totals=SCORE, transport="mcp"
         )
+        result["calls"] = [
+            dict(c, tool=c["tool"].replace("nba___", "get_")) for c in calls
+        ]
         check(dict(result, genie=g, mlflow_trace="example"), "databricks")
         with self.assertRaises(ValueError):
             check(
